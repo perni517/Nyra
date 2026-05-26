@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<title>NYRA</title>
+
+<!-- ✅ FONT -->
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Inter:wght@300;500&display=swap" rel="stylesheet">
+
+<style>
+body{
+    margin:0;
+    font-family:'Inter',sans-serif;
+}
+
+/* LOGO */
+.logo{
+    text-align:center;
+    padding:30px;
+    font-size:38px;
+    font-family:'Playfair Display',serif;
+    border-bottom:1px solid black;
+}
+
+/* PRODUKTY */
+#produkty{
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px,1fr));
+    gap:20px;
+    max-width:900px;
+    margin:30px auto;
+}
+
+.product{
+    border:1px solid #ddd;
+    padding:20px;
+    text-align:center;
+}
+
+/* SEKCE */
+.section{
+    max-width:900px;
+    margin:30px auto;
+    text-align:center;
+}
+
+/* INPUT */
+input{
+    padding:10px;
+    margin:5px;
+    width:250px;
+}
+
+/* ✅ TLAČÍTKO NA STŘED */
+button{
+    display:block;
+    margin:40px auto;
+    background:black;
+    color:white;
+    padding:14px 35px;
+    border:none;
+    letter-spacing:2px;
+    cursor:pointer;
+    font-size:14px;
+}
+
+button:hover{
+    background:#333;
+}
+</style>
+</head>
+
+<body>
+
+<div class="logo">NYRA</div>
+
+<div id="produkty"></div>
+
+<div class="section">
+<h2>Kontaktní údaje</h2>
+<input id="jmeno" placeholder="Jméno a příjmení"><br>
+<input id="email" placeholder="Email"><br>
+<input id="telefon" placeholder="Telefon">
+</div>
+
+<div class="section">
+<h2>Souhrn objednávky</h2>
+Kusy: <span id="kusy">0</span><br>
+Cena: <span id="cena">0</span> Kč
+</div>
+
+<!-- ✅ TLAČÍTKO JE TEĎ KRÁSNĚ UPROSTŘED -->
+<button onclick="odeslat()">ODESLAT OBJEDNÁVKU</button>
+
+<script>
+
+// ✅ záložní produkty
+let produkty = [
+    {nazev:"Zlatý prsten Aurora", cena:1000},
+    {nazev:"Náhrdelník Luna", cena:1490},
+    {nazev:"Náramek Luna", cena:800},
+    {nazev:"Náušnice Drops", cena:650}
+];
+
+let objednavka = [];
+
+// ✅ vykreslení
+function zobraz(){
+    let div = document.getElementById("produkty");
+    div.innerHTML = "";
+
+    produkty.forEach((p,i)=>{
+        div.innerHTML += `
+        <div class="product">
+            <b>${p.nazev}</b><br>
+            ${p.cena} Kč<br>
+            <input type="number" value="0" min="0"
+            onchange="update(${i}, this.value)">
+        </div>`;
+    });
+}
+
+// ✅ výpočet
+function update(i,val){
+    objednavka[i] = Number(val);
+
+    let kusy=0;
+    let cena=0;
+
+    for(let j=0;j<produkty.length;j++){
+        let k = objednavka[j] || 0;
+        kusy += k;
+        cena += k * produkty[j].cena;
+    }
+
+    document.getElementById("kusy").innerText = kusy;
+    document.getElementById("cena").innerText = cena;
+}
+
+// ✅ CSV
+fetch("nyra_produkty.csv")
+.then(res => res.text())
+.then(data => {
+    produkty = [];
+
+    let radky = data.split(/\r?\n/);
+
+    for(let i=1;i<radky.length;i++){
+        let sloupce = radky[i].split(";");
+
+        if(sloupce.length >= 2){
+            produkty.push({
+                nazev: sloupce[0],
+                cena: Number(sloupce[1])
+            });
+        }
+    }
+
+    zobraz();
+})
+.catch(()=>{
+    zobraz();
+});
+
+// ✅ EMAIL
+function odeslat(){
+    let jmeno = document.getElementById("jmeno").value;
+    let email = document.getElementById("email").value;
+    let telefon = document.getElementById("telefon").value;
+
+    if(jmeno=="" || email=="" || telefon==""){
+        alert("Vyplň všechny údaje!");
+        return;
+    }
+
+    let text = "Objednávka:%0D%0A%0D%0A";
+
+    for(let i=0;i<produkty.length;i++){
+        let k = objednavka[i] || 0;
+        if(k>0){
+            text += produkty[i].nazev+" - "+k+" ks%0D%0A";
+        }
+    }
+
+    text += "%0D%0AZákazník:%0D%0A"+jmeno+"%0D%0A"+email+"%0D%0A"+telefon;
+
+    window.location.href =
+    "mailto:pernicova.petra@kostka-skola.cz?subject=Objednavka NYRA&body="+text;
+}
+
+// ✅ start
+zobraz();
+
+</script>
+
+</body>
+</html>
+``
