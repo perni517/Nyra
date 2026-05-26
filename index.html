@@ -89,7 +89,6 @@ Kusy: <span id="kusy">0</span><br>
 Cena: <span id="cena">0</span> Kč
 </div>
 
-<!-- ✅ TLAČÍTKO JE TEĎ KRÁSNĚ UPROSTŘED -->
 <button onclick="odeslat()">ODESLAT OBJEDNÁVKU</button>
 
 <script>
@@ -137,10 +136,13 @@ function update(i,val){
     document.getElementById("cena").innerText = cena;
 }
 
-// ✅ CSV
+// ✅ CSV ✅ (OPRAVENO)
 fetch("nyra_produkty.csv")
-.then(res => res.text())
-.then(data => {
+.then(res => res.arrayBuffer())
+.then(buffer => {
+    let decoder = new TextDecoder("utf-8");
+    let data = decoder.decode(buffer);
+
     produkty = [];
 
     let radky = data.split(/\r?\n/);
@@ -195,4 +197,3 @@ zobraz();
 
 </body>
 </html>
-``
